@@ -1,7 +1,6 @@
 package config
 
 import (
-	"encoding/json"
 	"log"
 	"os"
 	"strconv"
@@ -12,10 +11,10 @@ import (
 )
 
 type APIConfig struct {
-	Name    string `json:"name"`
-	BaseURL string `json:"baseURL"`
-	Key     string `json:"key,omitempty"`
-	Enabled bool   `json:"enabled"`
+	Name    string
+	BaseURL string
+	Key     string
+	Enabled bool
 }
 
 type Config struct {
@@ -35,11 +34,14 @@ type Config struct {
 }
 
 func LoadConfig() (*Config, error) {
+	log.Println("Loading configuration...")
+
 	if err := godotenv.Load(); err != nil {
-		log.Printf("Warning: .env file not found, using environment variables only")
+		log.Printf("Error loading .env file: %v", err)
 	}
 
 	config := &Config{}
+	config.APIs = make(map[string]APIConfig)
 
 	// RabbitMQ Configuration
 	config.RabbitMQ.URL = getEnv("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
@@ -53,7 +55,7 @@ func LoadConfig() (*Config, error) {
 	config.Cache.CleanupInterval = time.Duration(cleanupInt) * time.Minute
 
 	// Service Configuration
-	config.Service.Name = getEnv("SERVICE_NAME", "lexserv")
+	config.Service.Name = getEnv("SERVICE_NAME", "lexservice")
 	config.Service.LogLevel = getEnv("LOG_LEVEL", "info")
 
 	// Load APIs configuration
@@ -61,43 +63,47 @@ func LoadConfig() (*Config, error) {
 		return nil, err
 	}
 
+	// Log the configuration
+	config.logConfig()
+
 	return config, nil
 }
 
 func (c *Config) loadAPIs() error {
-	c.APIs = make(map[string]APIConfig)
-
-	apisJSON := getEnv("APIS_CONFIG", "")
-	if apisJSON != "" {
-		var apisList []APIConfig
-		if err := json.Unmarshal([]byte(apisJSON), &apisList); err != nil {
-			return err
+	apiNames := strings.Split(getEnv("API_NAMES", ""), ",")
+	for _, name := range apiNames {
+		name = strings.TrimSpace(name)
+		if name == "" {
+			continue
 		}
-		for _, api := range apisList {
-			c.APIs[api.Name] = api
+
+		prefix := "API_" + strings.ToUpper(name) + "_"
+		api := APIConfig{
+			Name:    name,
+			BaseURL: getEnv(prefix+"BASE_URL", ""),
+			Key:     getEnv(prefix+"KEY", ""),
+			Enabled: getEnvAsBool(prefix+"ENABLED", true),
 		}
-	} else {
-		apiNames := strings.Split(getEnv("API_NAMES", ""), ",")
-		for _, name := range apiNames {
-			name = strings.TrimSpace(name)
-			if name == "" {
-				continue
-			}
 
-			prefix := "API_" + strings.ToUpper(name) + "_"
-			api := APIConfig{
-				Name:    name,
-				BaseURL: getEnv(prefix+"BASE_URL", ""),
-				Key:     getEnv(prefix+"KEY", ""),
-				Enabled: getEnvAsBool(prefix+"ENABLED", true),
-			}
-
-			if api.BaseURL != "" {
-				c.APIs[name] = api
-			}
+		if api.BaseURL != "" {
+			c.APIs[name] = api
 		}
 	}
 	return nil
+}
+
+func (c *Config) logConfig() {
+	log.Printf("Service Name: %s", c.Service.Name)
+	log.Printf("Service LogLevel: %s", c.Service.LogLevel)
+	log.Printf("RabbitMQ URL: %s", c.RabbitMQ.URL)
+	log.Printf("RabbitMQ Queue: %s", c.RabbitMQ.Queue)
+	log.Printf("Cache DefaultExpiration: %v", c.Cache.DefaultExpiration)
+	log.Printf("Cache CleanupInterval: %v", c.Cache.CleanupInterval)
+
+	for name, api := range c.APIs {
+		log.Printf("API Config: Name: %s, BaseURL: %s, Enabled: %v",
+			name, api.BaseURL, api.Enabled)
+	}
 }
 
 func getEnv(key, defaultValue string) string {

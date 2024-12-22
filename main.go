@@ -32,6 +32,10 @@ func main() {
 		log.Fatalf("Failed to load configuration: %v", err)
 	}
 
+	log.Println("Configuration loaded.")
+
+	log.Printf("Starting service...")
+
 	// create service
 	svc, err := service.NewLexService(cfg)
 	if err != nil {
