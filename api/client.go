@@ -1,8 +1,12 @@
 package api
 
 import (
+	"encoding/json"
 	"fmt"
+	"io/ioutil"
+	"log"
 	"net/http"
+	"net/url"
 	"time"
 
 	"gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice/config"
@@ -24,8 +28,8 @@ func NewAPIManager(configs map[string]config.APIConfig) *APIManager {
 		// Create appropriate service based on API name
 		var service DictionaryService
 		switch name {
-		case "freedictionary":
-			service = NewFreeDictionaryAPI(cfg)
+		case "wiktionary":
+			service = NewWiktionaryAPI(cfg)
 		default:
 			continue
 		}
@@ -44,30 +48,82 @@ func (m *APIManager) GetService(name string) (DictionaryService, error) {
 	return service, nil
 }
 
-// FreeDictionaryAPI Example implementation for Free Dictionary API
-type FreeDictionaryAPI struct {
+type WiktionaryAPI struct {
 	config config.APIConfig
 	client *http.Client
 }
 
-func NewFreeDictionaryAPI(cfg config.APIConfig) *FreeDictionaryAPI {
-	return &FreeDictionaryAPI{
+func NewWiktionaryAPI(cfg config.APIConfig) *WiktionaryAPI {
+	return &WiktionaryAPI{
 		config: cfg,
 		client: &http.Client{Timeout: 10 * time.Second},
 	}
 }
 
-func (api *FreeDictionaryAPI) GetAllWords() ([]string, error) {
-	// Implementation
-	return []string{"example", "test"}, nil
+func (api *WiktionaryAPI) GetAllWords() ([]string, string, error) {
+	return nil, "", fmt.Errorf("GetAllWords is not supported by Wiktionary API")
 }
 
-func (api *FreeDictionaryAPI) SearchWords(query string) ([]string, error) {
-	// Implementation
-	return []string{"example", "exemplary"}, nil
+func (api *WiktionaryAPI) SearchWords(query string) ([]string, string, error) {
+	return nil, "", fmt.Errorf("SearchWords is not supported by Wiktionary API")
 }
 
-func (api *FreeDictionaryAPI) GetDefinition(word string) (string, error) {
-	// Implementation
-	return "An example definition", nil
+func (api *WiktionaryAPI) GetDefinition(word string) (string, string, error) {
+	baseURL, err := url.Parse(api.config.BaseURL)
+	if err != nil {
+		log.Fatalf("Invalid base URL: %v", err)
+	}
+
+	queryParams := url.Values{}
+	queryParams.Add("action", "query")
+	queryParams.Add("format", "json")
+	queryParams.Add("titles", word)
+	queryParams.Add("prop", "extracts")
+	queryParams.Add("explaintext", "1")
+	queryParams.Add("redirects", "1")
+
+	baseURL.RawQuery = queryParams.Encode()
+	u := baseURL.String()
+
+	log.Printf("Sending request to Wiktionary: %s", u)
+
+	resp, err := api.client.Get(u)
+	if err != nil {
+		return "", "", fmt.Errorf("error while fetching a definition: %v", err)
+	}
+	defer resp.Body.Close()
+
+	body, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		return "", "", fmt.Errorf("error while parsing the response: %v", err)
+	}
+
+	var result map[string]interface{}
+	if err := json.Unmarshal(body, &result); err != nil {
+		return "", "", fmt.Errorf("error while parsing JSON: %v", err)
+	}
+
+	query, ok := result["query"].(map[string]interface{})
+	if !ok {
+		return "", "", fmt.Errorf("invalid response: 'query' missing")
+	}
+
+	pages, ok := query["pages"].(map[string]interface{})
+	if !ok {
+		return "", "", fmt.Errorf("invalid response: 'pages' missing")
+	}
+
+	for _, page := range pages {
+		pageData, ok := page.(map[string]interface{})
+		if !ok {
+			continue
+		}
+
+		extract, ok := pageData["extract"].(string)
+		if ok {
+			return extract, "de.wiktionary.org", nil
+		}
+	}
+
+	return "", "", fmt.Errorf("no definition found for word: %s", word)
 }

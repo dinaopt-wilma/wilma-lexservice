@@ -120,26 +120,29 @@ func (s *LexService) handleMessage(d amqp.Delivery) {
 	var payload types.ResponsePayload
 	switch req.Type {
 	case types.GetAllWords:
-		words, err := service.GetAllWords()
+		words, source, err := service.GetAllWords()
 		if err != nil {
 			response.Error = err.Error()
 		} else {
+			payload.Source = source
 			payload.Words = words
 		}
 
 	case types.SearchWords:
-		results, err := service.SearchWords(req.Payload.SearchQuery)
+		results, source, err := service.SearchWords(req.Payload.SearchQuery)
 		if err != nil {
 			response.Error = err.Error()
 		} else {
+			payload.Source = source
 			payload.SearchResults = results
 		}
 
 	case types.GetDefinition:
-		definition, err := service.GetDefinition(req.Payload.Word)
+		definition, source, err := service.GetDefinition(req.Payload.Word)
 		if err != nil {
 			response.Error = err.Error()
 		} else {
+			payload.Source = source
 			payload.Word = req.Payload.Word
 			payload.Definition = definition
 		}
@@ -147,8 +150,6 @@ func (s *LexService) handleMessage(d amqp.Delivery) {
 	default:
 		response.Error = "unsupported request type"
 	}
-
-	payload.Source = req.APIName
 
 	if response.Error == "" {
 		response.Payload = payload
