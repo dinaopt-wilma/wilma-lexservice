@@ -81,6 +81,8 @@ func (s *LexService) Start() error {
 }
 
 func (s *LexService) handleMessage(d amqp.Delivery) {
+	log.Printf("Incoming message: %s", d.Body)
+
 	var req types.LexRequest
 	response := types.LexResponse{
 		Type:          req.Type,
@@ -146,6 +148,8 @@ func (s *LexService) handleMessage(d amqp.Delivery) {
 		response.Error = "unsupported request type"
 	}
 
+	payload.Source = req.APIName
+
 	if response.Error == "" {
 		response.Payload = payload
 		s.cache.Set(cacheKey, payload, cache.DefaultExpiration)
@@ -155,6 +159,8 @@ func (s *LexService) handleMessage(d amqp.Delivery) {
 }
 
 func (s *LexService) publishResponse(response types.LexResponse, replyTo string) {
+	log.Printf("Sending response: %s", response)
+
 	responseBytes, err := json.Marshal(response)
 	if err != nil {
 		log.Printf("Error marshaling response: %v", err)

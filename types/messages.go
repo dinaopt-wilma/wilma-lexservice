@@ -9,21 +9,21 @@ const (
 )
 
 type LexRequest struct {
-	CorrelationID string         `json:"correlation_id"`
+	CorrelationID string         `json:"correlationId"`
 	Type          RequestType    `json:"type"`
-	APIName       string         `json:"api_name"`
+	APIName       string         `json:"apiName"`
 	Payload       RequestPayload `json:"payload"`
 }
 
 type RequestPayload struct {
 	Word        string `json:"word,omitempty"`
-	SearchQuery string `json:"search_query,omitempty"`
+	SearchQuery string `json:"searchQuery,omitempty"`
 }
 
 type LexResponse struct {
-	CorrelationID string          `json:"correlation_id"`
+	CorrelationID string          `json:"correlationId"`
 	Type          RequestType     `json:"type"`
-	APIName       string          `json:"api_name"`
+	APIName       string          `json:"apiName"`
 	Payload       ResponsePayload `json:"payload,omitempty"`
 	Error         string          `json:"error,omitempty"`
 }
@@ -32,5 +32,6 @@ type ResponsePayload struct {
 	Word          string   `json:"word,omitempty"`
 	Definition    string   `json:"definition,omitempty"`
 	Words         []string `json:"words,omitempty"`
-	SearchResults []string `json:"search_results,omitempty"`
+	SearchResults []string `json:"searchResults,omitempty"`
+	Source        string   `json:"source,omitempty"`
 }
