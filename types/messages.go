@@ -9,9 +9,10 @@ const (
 )
 
 type LexRequest struct {
-	Type    RequestType    `json:"type"`
-	APIName string         `json:"api_name"`
-	Payload RequestPayload `json:"payload"`
+	CorrelationID string         `json:"correlation_id"`
+	Type          RequestType    `json:"type"`
+	APIName       string         `json:"api_name"`
+	Payload       RequestPayload `json:"payload"`
 }
 
 type RequestPayload struct {
@@ -20,10 +21,11 @@ type RequestPayload struct {
 }
 
 type LexResponse struct {
-	Type    RequestType     `json:"type"`
-	APIName string          `json:"api_name"`
-	Payload ResponsePayload `json:"payload,omitempty"`
-	Error   string          `json:"error,omitempty"`
+	CorrelationID string          `json:"correlation_id"`
+	Type          RequestType     `json:"type"`
+	APIName       string          `json:"api_name"`
+	Payload       ResponsePayload `json:"payload,omitempty"`
+	Error         string          `json:"error,omitempty"`
 }
 
 type ResponsePayload struct {

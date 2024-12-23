@@ -55,13 +55,13 @@ func NewLexService(cfg *config.Config) (*LexService, error) {
 
 func (s *LexService) Start() error {
 	msgs, err := s.channel.Consume(
-		s.config.RabbitMQ.Queue, // queue
-		"",                      // consumer
-		true,                    // auto-ack
-		false,                   // exclusive
-		false,                   // no-local
-		false,                   // no-wait
-		nil,                     // args
+		s.config.RabbitMQ.Queue,
+		"",
+		true,
+		false,
+		false,
+		false,
+		nil,
 	)
 	if err != nil {
 		return fmt.Errorf("failed to register a consumer: %v", err)
@@ -69,8 +69,8 @@ func (s *LexService) Start() error {
 
 	forever := make(chan bool)
 	go func() {
-		for msg := range msgs {
-			s.handleMessage(msg.Body)
+		for d := range msgs {
+			s.handleMessage(d)
 		}
 	}()
 
@@ -80,23 +80,30 @@ func (s *LexService) Start() error {
 	return nil
 }
 
-func (s *LexService) handleMessage(msg []byte) {
+func (s *LexService) handleMessage(d amqp.Delivery) {
 	var req types.LexRequest
 	response := types.LexResponse{
-		Type:    req.Type,
-		APIName: req.APIName,
+		Type:          req.Type,
+		APIName:       req.APIName,
+		CorrelationID: d.CorrelationId,
 	}
 
-	if err := json.Unmarshal(msg, &req); err != nil {
+	// If no reply queue specified, log error and return
+	if d.ReplyTo == "" {
+		log.Printf("No reply queue specified for message: %s", d.CorrelationId)
+		return
+	}
+
+	if err := json.Unmarshal(d.Body, &req); err != nil {
 		response.Error = fmt.Sprintf("Invalid request format: %v", err)
-		s.publishResponse(response)
+		s.publishResponse(response, d.ReplyTo)
 		return
 	}
 
 	service, err := s.api.GetService(req.APIName)
 	if err != nil {
 		response.Error = err.Error()
-		s.publishResponse(response)
+		s.publishResponse(response, d.ReplyTo)
 		return
 	}
 
@@ -104,7 +111,7 @@ func (s *LexService) handleMessage(msg []byte) {
 
 	if cachedValue, found := s.cache.Get(cacheKey); found {
 		response.Payload = cachedValue.(types.ResponsePayload)
-		s.publishResponse(response)
+		s.publishResponse(response, d.ReplyTo)
 		return
 	}
 
@@ -144,10 +151,10 @@ func (s *LexService) handleMessage(msg []byte) {
 		s.cache.Set(cacheKey, payload, cache.DefaultExpiration)
 	}
 
-	s.publishResponse(response)
+	s.publishResponse(response, d.ReplyTo)
 }
 
-func (s *LexService) publishResponse(response types.LexResponse) {
+func (s *LexService) publishResponse(response types.LexResponse, replyTo string) {
 	responseBytes, err := json.Marshal(response)
 	if err != nil {
 		log.Printf("Error marshaling response: %v", err)
@@ -155,13 +162,14 @@ func (s *LexService) publishResponse(response types.LexResponse) {
 	}
 
 	err = s.channel.Publish(
-		"",                                  // exchange
-		s.config.RabbitMQ.Queue+".response", // routing key
-		false,                               // mandatory
-		false,                               // immediate
+		"",      // exchange
+		replyTo, // routing key - use the reply queue
+		false,   // mandatory
+		false,   // immediate
 		amqp.Publishing{
-			ContentType: "application/json",
-			Body:        responseBytes,
+			ContentType:   "application/json",
+			CorrelationId: response.CorrelationID,
+			Body:          responseBytes,
 		})
 	if err != nil {
 		log.Printf("Error publishing response: %v", err)

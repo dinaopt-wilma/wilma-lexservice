@@ -101,7 +101,7 @@ func (c *Config) logConfig() {
 	log.Printf("Cache CleanupInterval: %v", c.Cache.CleanupInterval)
 
 	for name, api := range c.APIs {
-		log.Printf("API Config:\n\t\t\tName:%s \n\t\t\tBaseURL:%s \n\t\t\tEnabled:%v",
+		log.Printf("API Config:\n\t\t\tName: %s \n\t\t\tBaseURL: %s \n\t\t\tEnabled: %v",
 			name, api.BaseURL, api.Enabled)
 	}
 }
