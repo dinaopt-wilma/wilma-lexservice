@@ -65,7 +65,51 @@ func (api *WiktionaryAPI) GetAllWords() ([]string, string, error) {
 }
 
 func (api *WiktionaryAPI) SearchWords(query string) ([]string, string, error) {
-	return nil, "", fmt.Errorf("SearchWords is not supported by Wiktionary API")
+	baseURL, err := url.Parse(api.config.BaseURL)
+	if err != nil {
+		log.Fatalf("Invalid base URL: %v", err)
+	}
+
+	params := url.Values{}
+	params.Add("action", "opensearch")
+	params.Add("format", "json")
+	params.Add("search", query)
+	params.Add("limit", "10")
+
+	baseURL.RawQuery = params.Encode()
+	u := baseURL.String()
+
+	resp, err := api.client.Get(u)
+	if err != nil {
+		return nil, "", fmt.Errorf("error while querying data: %v", err)
+	}
+	defer resp.Body.Close()
+
+	body, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		return nil, "", fmt.Errorf("error while reading the response: %v", err)
+	}
+
+	var result []interface{}
+	if err := json.Unmarshal(body, &result); err != nil {
+		return nil, "", fmt.Errorf("error while parsing JSON: %v", err)
+	}
+
+	if len(result) < 2 {
+		return nil, "", fmt.Errorf("invalid response")
+	}
+
+	suggestions, ok := result[1].([]interface{})
+	if !ok {
+		return nil, "", fmt.Errorf("error while extracting the suggestions")
+	}
+
+	words := make([]string, len(suggestions))
+	for i, suggestion := range suggestions {
+		words[i] = suggestion.(string)
+	}
+
+	return words, "de.wiktionary.org", nil
 }
 
 func (api *WiktionaryAPI) GetDefinition(word string) (string, string, error) {
