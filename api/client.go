@@ -7,10 +7,23 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"regexp"
+	"strings"
 	"time"
 
 	"gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice/config"
 )
+
+// helper function for wiktionary parsing
+func extractFirstDefinition(wikiText string) string {
+	re := regexp.MustCompile(`(?s)Bedeutungen:\n\[1](.*?)(\n|$)`)
+	matches := re.FindStringSubmatch(wikiText)
+
+	if len(matches) > 1 {
+		return strings.TrimSpace(matches[1])
+	}
+	return ""
+}
 
 // APIManager holds all lexicon service implementations
 type APIManager struct {
@@ -164,8 +177,11 @@ func (api *WiktionaryAPI) GetDefinition(word string) (string, string, error) {
 		}
 
 		extract, ok := pageData["extract"].(string)
-		if ok {
-			return extract, "de.wiktionary.org", nil
+
+		definition := extractFirstDefinition(extract)
+
+		if ok && definition != "" {
+			return definition, "de.wiktionary.org", nil
 		}
 	}
 

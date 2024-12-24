@@ -113,6 +113,7 @@ func (s *LexService) handleMessage(d amqp.Delivery) {
 
 	if cachedValue, found := s.cache.Get(cacheKey); found {
 		response.Payload = cachedValue.(types.ResponsePayload)
+		log.Println("Returning cached response")
 		s.publishResponse(response, d.ReplyTo)
 		return
 	}
