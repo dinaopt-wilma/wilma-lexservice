@@ -3,7 +3,7 @@ package api
 import (
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
+	"io"
 	"log"
 	"net/http"
 	"net/url"
@@ -12,13 +12,13 @@ import (
 	"gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice/config"
 )
 
-// APIManager holds all dictionary service implementations
+// APIManager holds all lexicon service implementations
 type APIManager struct {
-	services map[string]DictionaryService
+	services map[string]LexiconService
 }
 
 func NewAPIManager(configs map[string]config.APIConfig) *APIManager {
-	services := make(map[string]DictionaryService)
+	services := make(map[string]LexiconService)
 
 	for name, cfg := range configs {
 		if !cfg.Enabled {
@@ -26,7 +26,7 @@ func NewAPIManager(configs map[string]config.APIConfig) *APIManager {
 		}
 
 		// Create appropriate service based on API name
-		var service DictionaryService
+		var service LexiconService
 		switch name {
 		case "wiktionary":
 			service = NewWiktionaryAPI(cfg)
@@ -40,7 +40,7 @@ func NewAPIManager(configs map[string]config.APIConfig) *APIManager {
 	return &APIManager{services: services}
 }
 
-func (m *APIManager) GetService(name string) (DictionaryService, error) {
+func (m *APIManager) GetService(name string) (LexiconService, error) {
 	service, exists := m.services[name]
 	if !exists {
 		return nil, fmt.Errorf("API '%s' not found or not enabled", name)
@@ -85,7 +85,7 @@ func (api *WiktionaryAPI) SearchWords(query string) ([]string, string, error) {
 	}
 	defer resp.Body.Close()
 
-	body, err := ioutil.ReadAll(resp.Body)
+	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return nil, "", fmt.Errorf("error while reading the response: %v", err)
 	}
@@ -137,7 +137,7 @@ func (api *WiktionaryAPI) GetDefinition(word string) (string, string, error) {
 	}
 	defer resp.Body.Close()
 
-	body, err := ioutil.ReadAll(resp.Body)
+	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return "", "", fmt.Errorf("error while parsing the response: %v", err)
 	}

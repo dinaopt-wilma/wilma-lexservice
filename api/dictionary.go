@@ -1,6 +1,6 @@
 package api
 
-type DictionaryService interface {
+type LexiconService interface {
 	GetAllWords() ([]string, string, error)
 
 	SearchWords(query string) ([]string, string, error)
