@@ -172,7 +172,7 @@ func (api *WiktionaryAPI) SearchWords(query string) ([]string, string, error) {
 		words[i] = suggestion.(string)
 	}
 
-	return words, "de.wiktionary.org", nil
+	return words, "https://de.wiktionary.org", nil
 }
 
 func (api *WiktionaryAPI) GetDefinition(word string) (string, string, error) {
@@ -231,7 +231,7 @@ func (api *WiktionaryAPI) GetDefinition(word string) (string, string, error) {
 		definition := extractFirstDefinition(extract)
 
 		if ok && definition != "" {
-			return definition, "de.wiktionary.org", nil
+			return definition, "https://de.wiktionary.org", nil
 		}
 	}
 
