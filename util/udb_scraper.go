@@ -62,37 +62,39 @@ func NewUDBScraper() *UDBScraper {
 	return &scraper
 }
 
-// EnsureUpToDate verifies if data is older than ScrapeEvery, then re-scrapes if needed.
+// EnsureUpToDate verifies if data is older than ScrapeEvery, then updates it in the background if needed.
 func (u *UDBScraper) EnsureUpToDate() error {
-	if time.Since(u.lastScraped) > ScrapeEvery {
-		log.Println("UDB: Refreshing scrape data...")
-		u.lastScraped = time.Now()
+	if time.Since(u.lastScraped) <= ScrapeEvery {
+		return nil
+	}
 
-		u.areaURLs = make(map[string]string)
-		u.wordsInArea = make(map[string]map[string]bool)
-		u.wordURLs = make(map[string]string)
+	go func() {
+		log.Println("UDB: Refreshing scrape data in background...")
 
-		// Re-scrape everything
 		err := u.fetchAllAreas()
 		if err != nil {
-			return err
+			log.Printf("Error fetching areas: %s", err)
+			return
 		}
 
-		// For each area, get words
 		for area := range u.areaURLs {
-			if err := u.fetchWordsForArea(area); err != nil {
-				fmt.Errorf("error: %s", err)
+			err := u.fetchWordsForArea(area)
+			if err != nil {
+				log.Printf("Error fetching words for area '%s': %s", area, err)
 			}
-			time.Sleep(2 * time.Second)
 		}
 
+		u.lastScraped = time.Now()
 		log.Println("UDB: Scraping finished. Saving...")
 
 		err = u.SaveToFile("./cache/scraping_data.json")
 		if err != nil {
-			fmt.Errorf("failed to save scraped data: %s", err)
+			log.Printf("failed to save scraped data: %s", err)
 		}
-	}
+
+		log.Println("UDB: Background scraping finished.")
+	}()
+
 	return nil
 }
 
@@ -144,7 +146,6 @@ func (u *UDBScraper) fetchWordsForArea(area string) error {
 	// Download the area page
 	resp, err := http.Get(BaseURL + areaLink)
 	if err != nil {
-		fmt.Errorf("error while fetching page: %s", err)
 		return err
 	}
 	defer resp.Body.Close()
@@ -276,7 +277,6 @@ func (u *UDBScraper) extractDefinition(article string) string {
 		return ""
 	}
 
-	// Remove <em> tags
 	articleBody.Find("em").Each(func(i int, s *goquery.Selection) {
 		s.Remove()
 	})
@@ -289,7 +289,6 @@ func (u *UDBScraper) extractDefinition(article string) string {
 
 	var chunkParts []string
 
-	// GoQuery doesn’t offer a flat iteration over top-level children as easily as Python’s, so we do:
 	articleBody.Contents().Each(func(i int, sel *goquery.Selection) {
 		if goquery.NodeName(sel) == "#text" {
 			textVal := strings.TrimSpace(sel.Text())
@@ -304,7 +303,6 @@ func (u *UDBScraper) extractDefinition(article string) string {
 			if blockLevelTags[tagName] {
 				textVal := strings.TrimSpace(sel.Text())
 				if textVal != "" {
-					// If we find block-level text, take it and break out
 					if len(chunkParts) == 0 {
 						chunkParts = append(chunkParts, textVal)
 					}
