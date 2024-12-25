@@ -3,6 +3,7 @@ package api
 import (
 	"encoding/json"
 	"fmt"
+	"gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice/util"
 	"io"
 	"log"
 	"net/http"
@@ -43,6 +44,8 @@ func NewAPIManager(configs map[string]config.APIConfig) *APIManager {
 		switch name {
 		case "wiktionary":
 			service = NewWiktionaryAPI(cfg)
+		case "udb":
+			service = NewUmweltdatenbankAPI(cfg)
 		default:
 			continue
 		}
@@ -59,6 +62,50 @@ func (m *APIManager) GetService(name string) (LexiconService, error) {
 		return nil, fmt.Errorf("API '%s' not found or not enabled", name)
 	}
 	return service, nil
+}
+
+type UmweltdatenbankAPI struct {
+	config  config.APIConfig
+	client  *http.Client
+	scraper *util.UDBScraper
+}
+
+func NewUmweltdatenbankAPI(cfg config.APIConfig) *UmweltdatenbankAPI {
+	return &UmweltdatenbankAPI{
+		config:  cfg,
+		client:  &http.Client{Timeout: 10 * time.Second},
+		scraper: util.NewUDBScraper(),
+	}
+}
+
+func (api *UmweltdatenbankAPI) GetAllWords() ([]string, string, error) {
+	words, err := api.scraper.GetAllWords()
+
+	if err != nil {
+		return nil, "", err
+	}
+
+	return words, "umweltdatenbank.de", nil
+}
+
+func (api *UmweltdatenbankAPI) SearchWords(query string) ([]string, string, error) {
+	words, err := api.scraper.SearchWords(query)
+
+	if err != nil {
+		return nil, "", err
+	}
+
+	return words, "umweltdatenbank.de", nil
+}
+
+func (api *UmweltdatenbankAPI) GetDefinition(word string) (string, string, error) {
+	definition, source, err := api.scraper.GetDefinition(word)
+
+	if err != nil {
+		return "", "", err
+	}
+
+	return definition, source, nil
 }
 
 type WiktionaryAPI struct {
