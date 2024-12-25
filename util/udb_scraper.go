@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -80,9 +81,9 @@ func (u *UDBScraper) EnsureUpToDate() error {
 		// For each area, get words
 		for area := range u.areaURLs {
 			if err := u.fetchWordsForArea(area); err != nil {
-				return err
+				fmt.Errorf("error: %s", err)
 			}
-			time.Sleep(time.Second)
+			time.Sleep(2 * time.Second)
 		}
 
 		log.Println("UDB: Scraping finished. Saving...")
@@ -143,6 +144,7 @@ func (u *UDBScraper) fetchWordsForArea(area string) error {
 	// Download the area page
 	resp, err := http.Get(BaseURL + areaLink)
 	if err != nil {
+		fmt.Errorf("error while fetching page: %s", err)
 		return err
 	}
 	defer resp.Body.Close()
@@ -179,6 +181,7 @@ func (u *UDBScraper) fetchWordsForArea(area string) error {
 
 		respX, errX := http.Get(urlWithPagination)
 		if errX != nil {
+			fmt.Errorf("error while fetching page: %s", errX)
 			return errX
 		}
 		defer respX.Body.Close()
@@ -193,7 +196,7 @@ func (u *UDBScraper) fetchWordsForArea(area string) error {
 		}
 
 		u.parsePageForWords(area, docX, areaLink)
-		time.Sleep(time.Second)
+		time.Sleep(2 * time.Second)
 	}
 
 	return nil
@@ -251,6 +254,14 @@ func (u *UDBScraper) extractDefinition(article string) string {
 	if err != nil {
 		return ""
 	}
+
+	doc.Find("style").Each(func(i int, s *goquery.Selection) {
+		s.Remove()
+	})
+
+	doc.Find("[style]").Each(func(i int, s *goquery.Selection) {
+		s.RemoveAttr("style")
+	})
 
 	articleBody := doc.Find("div.com-content-article__body")
 	if articleBody.Length() == 0 {
@@ -325,7 +336,7 @@ func (u *UDBScraper) GetDefinition(word string) (string, string, error) {
 	if err != nil {
 		return "", "", err
 	}
-	return u.extractDefinition(article), u.wordURLs[word], nil
+	return u.extractDefinition(article), BaseURL + u.wordURLs[word], nil
 }
 
 // SearchWords ensures data is up-to-date, then returns words that start with the given query.
@@ -345,11 +356,17 @@ func (u *UDBScraper) SearchWords(query string) ([]string, error) {
 
 // SaveToFile writes the current scraper data to a JSON file for caching.
 func (u *UDBScraper) SaveToFile(filename string) error {
+	log.Println("Saving file...")
 	data := scraperCache{
 		AreaURLs:    u.areaURLs,
 		WordsInArea: u.wordsInArea,
 		WordURLs:    u.wordURLs,
 		LastScraped: u.lastScraped,
+	}
+
+	err := os.MkdirAll(filepath.Dir(filename), os.ModePerm)
+	if err != nil {
+		log.Fatalf("Failed to create directory: %v", err)
 	}
 
 	file, err := os.Create(filename)
@@ -387,6 +404,8 @@ func (u *UDBScraper) LoadFromFile(filename string) error {
 	u.wordsInArea = data.WordsInArea
 	u.wordURLs = data.WordURLs
 	u.lastScraped = data.LastScraped
+
+	log.Println("Loaded cached scraped data.")
 
 	return nil
 }
