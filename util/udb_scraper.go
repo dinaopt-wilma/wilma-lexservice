@@ -1,10 +1,13 @@
 package util
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -25,23 +28,45 @@ type UDBScraper struct {
 	areaURLs    map[string]string          // area -> link
 	wordsInArea map[string]map[string]bool // area -> set of words
 	wordURLs    map[string]string          // word -> link
-	lastScraped time.Time                  // timestamp of last scrape
+	lastScraped time.Time                  // time of last scrape
+}
+
+// scraperCache is used to persist UDBScraper data as JSON.
+type scraperCache struct {
+	AreaURLs    map[string]string          `json:"area_urls"`
+	WordsInArea map[string]map[string]bool `json:"words_in_area"`
+	WordURLs    map[string]string          `json:"word_urls"`
+	LastScraped time.Time                  `json:"last_scraped"`
 }
 
 // NewUDBScraper initializes and returns a pointer to UDBScraper.
 func NewUDBScraper() *UDBScraper {
-	return &UDBScraper{
+	scraper := UDBScraper{
 		areaURLs:    make(map[string]string),
 		wordsInArea: make(map[string]map[string]bool),
 		wordURLs:    make(map[string]string),
-		lastScraped: time.Time{}, // zero time; ensures first fetch triggers a scrape
 	}
+
+	err := scraper.LoadFromFile("./cache/scraping_data.json")
+	if err != nil {
+		fmt.Errorf("couldn't load scraped data: %s", err)
+	}
+
+	err = scraper.EnsureUpToDate()
+	if err != nil {
+		fmt.Errorf("couldn't update scraper data: %s", err)
+		return nil
+	}
+
+	return &scraper
 }
 
 // EnsureUpToDate verifies if data is older than ScrapeEvery, then re-scrapes if needed.
 func (u *UDBScraper) EnsureUpToDate() error {
 	if time.Since(u.lastScraped) > ScrapeEvery {
-		// Clear old data
+		log.Println("UDB: Refreshing scrape data...")
+		u.lastScraped = time.Now()
+
 		u.areaURLs = make(map[string]string)
 		u.wordsInArea = make(map[string]map[string]bool)
 		u.wordURLs = make(map[string]string)
@@ -57,15 +82,22 @@ func (u *UDBScraper) EnsureUpToDate() error {
 			if err := u.fetchWordsForArea(area); err != nil {
 				return err
 			}
+			time.Sleep(time.Second)
 		}
 
-		u.lastScraped = time.Now()
+		log.Println("UDB: Scraping finished. Saving...")
+
+		err = u.SaveToFile("./cache/scraping_data.json")
+		if err != nil {
+			fmt.Errorf("failed to save scraped data: %s", err)
+		}
 	}
 	return nil
 }
 
 // fetchAllAreas finds all area anchors that start with "/cms/lexikon/" but excludes deeper directories.
 func (u *UDBScraper) fetchAllAreas() error {
+	log.Println("UDB: Fetching areas...")
 	resp, err := http.Get(BaseURL)
 	if err != nil {
 		return err
@@ -97,12 +129,12 @@ func (u *UDBScraper) fetchAllAreas() error {
 			u.areaURLs[area] = link
 		}
 	})
-
 	return nil
 }
 
 // fetchWordsForArea retrieves all pages in that area (by scanning the “Seite X von Y” text, then iterating).
 func (u *UDBScraper) fetchWordsForArea(area string) error {
+	log.Printf("UDB: Fetching words for area: %s\n", area)
 	areaLink, ok := u.areaURLs[area]
 	if !ok {
 		return fmt.Errorf("area '%s' not found in areaURLs", area)
@@ -161,6 +193,7 @@ func (u *UDBScraper) fetchWordsForArea(area string) error {
 		}
 
 		u.parsePageForWords(area, docX, areaLink)
+		time.Sleep(time.Second)
 	}
 
 	return nil
@@ -193,6 +226,8 @@ func (u *UDBScraper) fetchArticleForWord(word string) (string, error) {
 	if !ok {
 		return "", errors.New("word not found in wordURLs")
 	}
+
+	log.Printf("UDB: Fetching article for: %s\n", word)
 
 	resp, err := http.Get(BaseURL + link)
 	if err != nil {
@@ -306,4 +341,52 @@ func (u *UDBScraper) SearchWords(query string) ([]string, error) {
 		}
 	}
 	return results, nil
+}
+
+// SaveToFile writes the current scraper data to a JSON file for caching.
+func (u *UDBScraper) SaveToFile(filename string) error {
+	data := scraperCache{
+		AreaURLs:    u.areaURLs,
+		WordsInArea: u.wordsInArea,
+		WordURLs:    u.wordURLs,
+		LastScraped: u.lastScraped,
+	}
+
+	file, err := os.Create(filename)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	encoder := json.NewEncoder(file)
+	if err := encoder.Encode(&data); err != nil {
+		return err
+	}
+	return nil
+}
+
+// LoadFromFile reads a JSON file and populates the scraper’s fields.
+func (u *UDBScraper) LoadFromFile(filename string) error {
+	file, err := os.Open(filename)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	fileBytes, err := io.ReadAll(file)
+	if err != nil {
+		return err
+	}
+
+	var data scraperCache
+	if err := json.Unmarshal(fileBytes, &data); err != nil {
+		return err
+	}
+
+	u.areaURLs = data.AreaURLs
+	u.wordsInArea = data.WordsInArea
+	u.wordURLs = data.WordURLs
+	u.lastScraped = data.LastScraped
+
+	return nil
 }

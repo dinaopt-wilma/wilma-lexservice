@@ -82,6 +82,7 @@ func (api *UmweltdatenbankAPI) GetAllWords() ([]string, string, error) {
 	words, err := api.scraper.GetAllWords()
 
 	if err != nil {
+		fmt.Errorf("UDB: error while getting all words: %s", err)
 		return nil, "", err
 	}
 
@@ -92,6 +93,7 @@ func (api *UmweltdatenbankAPI) SearchWords(query string) ([]string, string, erro
 	words, err := api.scraper.SearchWords(query)
 
 	if err != nil {
+		fmt.Errorf("UDB: error while searching for words words: %s", err)
 		return nil, "", err
 	}
 
@@ -102,6 +104,7 @@ func (api *UmweltdatenbankAPI) GetDefinition(word string) (string, string, error
 	definition, source, err := api.scraper.GetDefinition(word)
 
 	if err != nil {
+		fmt.Errorf("UDB: error while fetching definition: %s", err)
 		return "", "", err
 	}
 

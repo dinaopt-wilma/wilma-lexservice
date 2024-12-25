@@ -85,9 +85,7 @@ func (c *Config) loadAPIs() error {
 			Enabled: getEnvAsBool(prefix+"ENABLED", true),
 		}
 
-		if api.BaseURL != "" {
-			c.APIs[name] = api
-		}
+		c.APIs[name] = api
 	}
 	return nil
 }
