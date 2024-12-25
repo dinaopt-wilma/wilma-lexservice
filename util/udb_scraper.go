@@ -263,6 +263,14 @@ func (u *UDBScraper) extractDefinition(article string) string {
 		s.RemoveAttr("style")
 	})
 
+	doc.Find("figure").Each(func(i int, s *goquery.Selection) {
+		s.Remove()
+	})
+
+	doc.Find("script").Each(func(i int, s *goquery.Selection) {
+		s.Remove()
+	})
+
 	articleBody := doc.Find("div.com-content-article__body")
 	if articleBody.Length() == 0 {
 		return ""
