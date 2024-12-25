@@ -31,5 +31,21 @@ Steps to request the execution of one of those functions:
 TODO
 
 ## Docker
+The Dockerfile defines some default env-variables. If you wish to change them,
+take a look at the .env.example to see what's available and specify what you want to override
+with appropriate -e flags.
 
-TODO
+Build the image with:
+```bash
+docker build -t lexservice:latest -f docker/Dockerfile .
+```
+
+and run:
+```bash
+docker run -d lexservice
+```
+
+Alternatively, add some of your own env-config, for example:
+```bash
+docker run -d lexservice -e RABBITMQ_URL="my_url"
+```

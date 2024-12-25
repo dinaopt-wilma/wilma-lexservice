@@ -1,0 +1,17 @@
+# env stuff
+.env
+.env.example
+
+# documentation
+README.md
+
+# IDEs
+.vscode
+.idea
+
+# other stuff
+.git
+.gitignore
+
+# Mac
+.DS_Store
