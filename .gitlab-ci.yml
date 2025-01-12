@@ -11,7 +11,7 @@ variables:
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: ""
 
-buildMain:
+build:
   stage: build
   only:
     - main
@@ -26,7 +26,7 @@ buildMain:
     - docker push $CI_REGISTRY_IMAGE:v$CI_PIPELINE_IID
     - docker push $CI_REGISTRY_IMAGE:latest
 
-deployMain:
+deploy:
   stage: deploy
   only:
     - main
@@ -37,5 +37,5 @@ deployMain:
     - apk update && apk add openssh sshpass
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker pull $CI_REGISTRY_IMAGE:latest"
-    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker rm lex_service_v$((CI_PIPELINE_IID - 1))
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker rm lex_service_v$((CI_PIPELINE_IID - 1))"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker run -d -it --restart=always --name lex_service_v$CI_PIPELINE_IID $CI_REGISTRY_IMAGE:latest"
