@@ -13,7 +13,7 @@ FROM alpine:latest
 ENV SERVICE_NAME=lexservice
 ENV LOG_LEVEL=info
 
-ENV RABBITMQ_URL=amqp://guest:guest@host.docker.internal:5672/
+ENV RABBITMQ_URL=amqp://guest:guest@172.17.0.1:5672/
 ENV RABBITMQ_QUEUE=lexservice.request
 
 ENV CACHE_DEFAULT_EXPIRATION=5

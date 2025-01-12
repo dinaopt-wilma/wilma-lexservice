@@ -5,23 +5,11 @@ import (
 	"gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice/util"
 	"net/http"
 	"regexp"
-	"strings"
 	"time"
 
 	parser "github.com/Shieldine/go-wiktionary-parser"
 	"gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice/config"
 )
-
-// helper function for wiktionary parsing
-func extractFirstDefinition(wikiText string) string {
-	re := regexp.MustCompile(`(?s)Bedeutungen:\n\[1](.*?)(\n|$)`)
-	matches := re.FindStringSubmatch(wikiText)
-
-	if len(matches) > 1 {
-		return strings.TrimSpace(matches[1])
-	}
-	return ""
-}
 
 // APIManager holds all lexicon service implementations
 type APIManager struct {
