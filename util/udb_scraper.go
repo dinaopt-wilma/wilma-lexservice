@@ -12,7 +12,6 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/PuerkitoBio/goquery"
@@ -31,7 +30,6 @@ type UDBScraper struct {
 	wordsInArea map[string]map[string]bool // area -> set of words
 	wordURLs    map[string]string          // word -> link
 	lastScraped time.Time                  // time of last scrape
-	mu          sync.RWMutex
 }
 
 // scraperCache is used to persist UDBScraper data as JSON.
@@ -71,9 +69,6 @@ func (u *UDBScraper) EnsureUpToDate() error {
 	}
 
 	go func() {
-		u.mu.Lock()
-		defer u.mu.Unlock()
-
 		log.Println("UDB: Refreshing scrape data in background...")
 
 		err := u.fetchAllAreas()
@@ -326,9 +321,6 @@ func (u *UDBScraper) extractDefinition(article string) string {
 
 // GetAllWords ensures the data is up-to-date and returns a list of all words across all areas.
 func (u *UDBScraper) GetAllWords() ([]string, error) {
-	u.mu.RLock()
-	defer u.mu.RUnlock()
-
 	if err := u.EnsureUpToDate(); err != nil {
 		return nil, err
 	}
@@ -343,9 +335,6 @@ func (u *UDBScraper) GetAllWords() ([]string, error) {
 
 // GetDefinition ensures data is up-to-date, then fetches the definition for the given word.
 func (u *UDBScraper) GetDefinition(word string) (string, string, error) {
-	u.mu.RLock()
-	defer u.mu.RUnlock()
-
 	if err := u.EnsureUpToDate(); err != nil {
 		return "", "", err
 	}
@@ -358,9 +347,6 @@ func (u *UDBScraper) GetDefinition(word string) (string, string, error) {
 
 // SearchWords ensures data is up-to-date, then returns words that start with the given query.
 func (u *UDBScraper) SearchWords(query string) ([]string, error) {
-	u.mu.RLock()
-	defer u.mu.RUnlock()
-
 	if err := u.EnsureUpToDate(); err != nil {
 		return nil, err
 	}
@@ -376,9 +362,6 @@ func (u *UDBScraper) SearchWords(query string) ([]string, error) {
 
 // SaveToFile writes the current scraper data to a JSON file for caching.
 func (u *UDBScraper) SaveToFile(filename string) error {
-	u.mu.RLock()
-	defer u.mu.RUnlock()
-
 	log.Println("Saving file...")
 	data := scraperCache{
 		AreaURLs:    u.areaURLs,
