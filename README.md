@@ -12,7 +12,13 @@ A Lexicon Service created for Wilma
 
 ## Setup
 
-TODO
+This project requires Go version 1.23.1.
+
+Run
+```bash
+go mod tidy
+```
+to install the required dependencies
 
 ## How to use
 
@@ -22,13 +28,19 @@ The service offers three main functions:
 - Search for word
 - Fetch definition for word
 
-...and is meant to be used in conjunction with a RabbitMQ instance.
+...and is meant to be used in conjunction with a RabbitMQ instance. It will consume and process requests sent to its queue.
+For Queue configuration, look at the [.env.example](.env.example).
 
 It offers several data sources. The desired source needs to be specified in the request.
 
-Steps to request the execution of one of those functions:
+For now, the following data sources are available:
+- udb (umweltdatenbank.de)
+- wiktionary (de.wiktionary.org)
 
-TODO
+For the Request and Response structure, see [types/message.go](types/messages.go).
+
+If you wish to implement further data sources, implement the interface defined in [api_interface.go](api/api_interface.go)
+into the [api_manager.go](api/api_manager.go) and update this readme.
 
 ## Docker
 The Dockerfile defines some default env-variables. If you wish to change them,
