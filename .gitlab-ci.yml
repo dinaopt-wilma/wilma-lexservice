@@ -17,7 +17,8 @@ build:
     - main
   image: docker:latest
   services:
-    - docker:dind
+    - name: docker:dind
+      alias: docker
   script:
     - docker build -t $CI_REGISTRY_IMAGE . -f docker/Dockerfile
     - docker tag $CI_REGISTRY_IMAGE $CI_REGISTRY_IMAGE:v$CI_PIPELINE_IID
