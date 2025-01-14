@@ -19,7 +19,6 @@ build:
   services:
     - docker:dind
   script:
-    - unset DOCKER_HOST
     - docker build -t $CI_REGISTRY_IMAGE . -f docker/Dockerfile
     - docker tag $CI_REGISTRY_IMAGE $CI_REGISTRY_IMAGE:v$CI_PIPELINE_IID
     - docker tag $CI_REGISTRY_IMAGE $CI_REGISTRY_IMAGE:latest
