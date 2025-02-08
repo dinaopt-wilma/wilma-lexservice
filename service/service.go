@@ -85,8 +85,6 @@ func (s *LexService) handleMessage(d amqp.Delivery) {
 
 	var req types.LexRequest
 	response := types.LexResponse{
-		Type:          req.Type,
-		APIName:       req.APIName,
 		CorrelationID: d.CorrelationId,
 	}
 
@@ -101,6 +99,9 @@ func (s *LexService) handleMessage(d amqp.Delivery) {
 		s.publishResponse(response, d.ReplyTo)
 		return
 	}
+
+	response.APIName = req.APIName
+	response.Type = req.Type
 
 	service, err := s.api.GetService(req.APIName)
 	if err != nil {
@@ -161,13 +162,14 @@ func (s *LexService) handleMessage(d amqp.Delivery) {
 }
 
 func (s *LexService) publishResponse(response types.LexResponse, replyTo string) {
-	log.Printf("Sending response: %s", response)
 
 	responseBytes, err := json.Marshal(response)
 	if err != nil {
 		log.Printf("Error marshaling response: %v", err)
 		return
 	}
+
+	log.Printf("Sending response: %s", responseBytes)
 
 	err = s.channel.Publish(
 		"",      // exchange

@@ -68,6 +68,8 @@ func (u *UDBScraper) EnsureUpToDate() error {
 		return nil
 	}
 
+	u.lastScraped = time.Now()
+
 	go func() {
 		log.Println("UDB: Refreshing scrape data in background...")
 
@@ -84,7 +86,6 @@ func (u *UDBScraper) EnsureUpToDate() error {
 			}
 		}
 
-		u.lastScraped = time.Now()
 		log.Println("UDB: Scraping finished. Saving...")
 
 		err = u.SaveToFile("./cache/scraping_data.json")
