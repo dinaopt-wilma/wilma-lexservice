@@ -36,6 +36,7 @@ It offers several data sources. The desired source needs to be specified in the 
 For now, the following data sources are available:
 - udb (umweltdatenbank.de)
 - wiktionary (de.wiktionary.org)
+- custom (read from [the Excel sheet](files/definitions.xlsx))
 
 For the Request and Response structure, see [types/message.go](types/messages.go).
 
