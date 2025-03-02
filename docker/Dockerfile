@@ -36,5 +36,6 @@ ENV API_CUSTOM_KEY=""
 WORKDIR /root
 
 COPY --from=build /app/lexservice .
+COPY --from=build /app/files/definitions.xlsx ./files/definitions.xlsx
 
 CMD ["./lexservice"]
