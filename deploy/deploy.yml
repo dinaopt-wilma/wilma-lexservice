@@ -26,5 +26,5 @@
             name: "{{ container_name }}_v{{ pipeline_id }}"
             image: "{{ ci_registry_image }}:{{ tag }}"
             state: started
-            restart_policy: always
+            restart_policy: unless-stopped
           register: new_container_result

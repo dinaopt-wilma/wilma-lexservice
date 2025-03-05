@@ -45,6 +45,6 @@ deploy:
       -e "ci_registry_image=${CI_REGISTRY_IMAGE}"
       -e "pipeline_id=${CI_PIPELINE_IID}"
       -e "container_name=lex_service"
-      -e "tag=latest"
+      -e "tag=v${CI_PIPELINE_IID}"
       -e "ansible_password=${SERVER_PASSWORD}"
       -e "ansible_become_password=${SERVER_PASSWORD}"
