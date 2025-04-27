@@ -71,6 +71,10 @@ func (dr *DefinitionReader) ReadExcelDefinitions(filePath string) error {
 				continue
 			}
 
+			key = strings.ReplaceAll(key, "\n", "")
+			key = strings.ReplaceAll(key, "\r", "")
+			key = strings.ReplaceAll(key, "\t", "")
+
 			dr.definitions[key] = definition
 		}
 	}
