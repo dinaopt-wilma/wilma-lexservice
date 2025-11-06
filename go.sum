@@ -1,7 +1,7 @@
 github.com/PuerkitoBio/goquery v1.10.1 h1:Y8JGYUkXWTGRB6Ars3+j3kN0xg1YqqlwvdTV8WTFQcU=
 github.com/PuerkitoBio/goquery v1.10.1/go.mod h1:IYiHrOMps66ag56LEH7QYDDupKXyo5A8qrjIx3ZtujY=
-github.com/Shieldine/go-wiktionary-parser v0.0.0-20241227205617-04e63bcfcd8a h1:pXL2He1amAPQ8Eq58vo+r1P2eP7qYDtvldbW34MLf10=
-github.com/Shieldine/go-wiktionary-parser v0.0.0-20241227205617-04e63bcfcd8a/go.mod h1:MiifcM2AKEGfdw6DyciyghmjYMvOLFI2ImbA9wVa2Bc=
+github.com/Shieldine/go-wiktionary-parser v0.0.0-20251106103423-73cf96f889d8 h1:n2PO0YyuwDKnGE2nzfHFQDdHXjSsTvEJEH3VBOvS7R8=
+github.com/Shieldine/go-wiktionary-parser v0.0.0-20251106103423-73cf96f889d8/go.mod h1:MiifcM2AKEGfdw6DyciyghmjYMvOLFI2ImbA9wVa2Bc=
 github.com/andybalholm/cascadia v1.3.3 h1:AG2YHrzJIm4BZ19iwJ/DAua6Btl3IwJX+VI4kktS1LM=
 github.com/andybalholm/cascadia v1.3.3/go.mod h1:xNd9bqTn98Ln4DwST8/nG+H0yuB8Hmgu1YHNnWw0GeA=
 github.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=
