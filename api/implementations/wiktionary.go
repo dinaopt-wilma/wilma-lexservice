@@ -4,6 +4,7 @@ import (
 	"fmt"
 	parser "github.com/Shieldine/go-wiktionary-parser"
 	"gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice/config"
+	"gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice/util"
 	"net/http"
 	"regexp"
 	"time"
@@ -41,7 +42,22 @@ func (api *WiktionaryAPI) GetDefinition(word string) (string, string, error) {
 		if searchErr != nil || len(searchResults) == 0 {
 			return "", "", fmt.Errorf("wiktionary definitions not found for word: %s", word)
 		}
-		res, err = parser.FetchAndParseArticleForWord(searchResults[0], "de")
+
+		closestWord := searchResults[0]
+		lowestDist := util.LevenshteinDistance(word, closestWord)
+		for _, w := range searchResults[1:] {
+			dist := util.LevenshteinDistance(word, w)
+			if dist < lowestDist {
+				closestWord = w
+				lowestDist = dist
+			}
+		}
+
+		if lowestDist > 3 {
+			return "", "", fmt.Errorf("wiktionary definitions not found for word: %s", word)
+		}
+
+		res, err = parser.FetchAndParseArticleForWord(closestWord, "de")
 		if err != nil {
 			return "", "", fmt.Errorf("wiktionary definitions not found for word: %s", word)
 		}
