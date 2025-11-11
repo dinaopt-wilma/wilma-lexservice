@@ -37,7 +37,14 @@ func (api *WiktionaryAPI) SearchWords(query string) ([]string, string, error) {
 func (api *WiktionaryAPI) GetDefinition(word string) (string, string, error) {
 	res, err := parser.FetchAndParseArticleForWord(word, "de")
 	if err != nil {
-		return "", "", err
+		searchResults, searchErr := parser.SearchWordsForLanguage(word, "de")
+		if searchErr != nil || len(searchResults) == 0 {
+			return "", "", fmt.Errorf("wiktionary definitions not found for word: %s", word)
+		}
+		res, err = parser.FetchAndParseArticleForWord(searchResults[0], "de")
+		if err != nil {
+			return "", "", fmt.Errorf("wiktionary definitions not found for word: %s", word)
+		}
 	}
 
 	definitions := res.WordInfo.(*parser.GermanWordInfo).Definitions

@@ -26,7 +26,7 @@ func (api *UmweltdatenbankAPI) GetAllWords() ([]string, string, error) {
 	words, err := api.scraper.GetAllWords()
 
 	if err != nil {
-		fmt.Errorf("UDB: error while getting all words: %s", err)
+		_ = fmt.Errorf("UDB: error while getting all words: %s", err)
 		return nil, "", err
 	}
 
@@ -37,7 +37,7 @@ func (api *UmweltdatenbankAPI) SearchWords(query string) ([]string, string, erro
 	words, err := api.scraper.SearchWords(query)
 
 	if err != nil {
-		fmt.Errorf("UDB: error while searching for words words: %s", err)
+		_ = fmt.Errorf("UDB: error while searching for words words: %s", err)
 		return nil, "", err
 	}
 
@@ -46,11 +46,29 @@ func (api *UmweltdatenbankAPI) SearchWords(query string) ([]string, string, erro
 
 func (api *UmweltdatenbankAPI) GetDefinition(word string) (string, string, error) {
 	definition, source, err := api.scraper.GetDefinition(word)
-
-	if err != nil {
-		fmt.Errorf("UDB: error while fetching definition: %s", err)
-		return "", "", err
+	if err == nil {
+		return definition, source, nil
 	}
 
-	return definition, source, nil
+	words, _ := api.scraper.SearchWords(word)
+
+	if len(words) > 0 {
+		closestWord := words[0]
+		lowestDist := util.LevenshteinDistance(word, closestWord)
+
+		for _, w := range words[1:] {
+			dist := util.LevenshteinDistance(word, w)
+			if dist < lowestDist {
+				closestWord = w
+				lowestDist = dist
+			}
+		}
+
+		def, src, err2 := api.scraper.GetDefinition(closestWord)
+		if err2 == nil && lowestDist < 4 {
+			return def, src, nil
+		}
+	}
+
+	return "", "", fmt.Errorf("UDB: error while fetching definition: %s", err)
 }
