@@ -1,15 +1,12 @@
 default:
   tags:
-    - aws_instance
+    - swt_group_runner
 
 stages:
   - build
   - deploy
 
 variables:
-  DOCKER_HOST: tcp://docker:2375/
-  DOCKER_DRIVER: overlay2
-  DOCKER_TLS_CERTDIR: ""
   ANSIBLE_HOST_KEY_CHECKING: "False"
 
 build:
