@@ -19,8 +19,9 @@ type APIConfig struct {
 
 type Config struct {
 	RabbitMQ struct {
-		URL   string
-		Queue string
+		URL            string
+		Queue          string
+		ReconnectDelay time.Duration
 	}
 	Cache struct {
 		DefaultExpiration time.Duration
@@ -46,6 +47,7 @@ func LoadConfig() (*Config, error) {
 	// RabbitMQ Configuration
 	config.RabbitMQ.URL = getEnv("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
 	config.RabbitMQ.Queue = getEnv("RABBITMQ_QUEUE", "lexserv.request")
+	config.RabbitMQ.ReconnectDelay = time.Duration(getEnvAsInt("RABBITMQ_RECONNECT_DELAY_MS", 5000)) * time.Millisecond
 
 	// Cache Configuration
 	defaultExp := getEnvAsInt("CACHE_DEFAULT_EXPIRATION", 5)
@@ -95,6 +97,7 @@ func (c *Config) logConfig() {
 	log.Printf("Service LogLevel: %s", c.Service.LogLevel)
 	log.Printf("RabbitMQ URL: %s", c.RabbitMQ.URL)
 	log.Printf("RabbitMQ Queue: %s", c.RabbitMQ.Queue)
+	log.Printf("RabbitMQ ReconnectDelay: %v", c.RabbitMQ.ReconnectDelay)
 	log.Printf("Cache DefaultExpiration: %v", c.Cache.DefaultExpiration)
 	log.Printf("Cache CleanupInterval: %v", c.Cache.CleanupInterval)
 
