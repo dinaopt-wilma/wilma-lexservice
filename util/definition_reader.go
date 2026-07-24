@@ -5,7 +5,7 @@ import (
 	"log"
 	"strings"
 
-	"github.com/xuri/excelize/v2"
+	excelize "github.com/xuri/excelize/v2"
 )
 
 type DefinitionReader struct {
@@ -21,7 +21,7 @@ func NewDefinitionReader() *DefinitionReader {
 }
 
 // ReadExcelDefinitions reads definitions from an Excel file with multiple sheets
-// Each sheet should have 4 columns: topic, subtopic, subsubtopic, definition
+// Each sheet should have 3 columns: topic, subtopic, definition
 func (dr *DefinitionReader) ReadExcelDefinitions(filePath string) error {
 	log.Printf("custom: Reading definitions from %s", filePath)
 
@@ -45,14 +45,13 @@ func (dr *DefinitionReader) ReadExcelDefinitions(filePath string) error {
 		for i := 1; i < len(rows); i++ {
 			row := rows[i]
 
-			if len(row) < 4 {
+			if len(row) < 3 {
 				continue
 			}
 
 			topic := strings.TrimSpace(row[0])
 			subtopic := strings.TrimSpace(row[1])
-			subsubtopic := strings.TrimSpace(row[2])
-			definition := strings.TrimSpace(row[3])
+			definition := strings.TrimSpace(row[2])
 
 			// Skip rows without a definition
 			if definition == "" {
@@ -61,19 +60,19 @@ func (dr *DefinitionReader) ReadExcelDefinitions(filePath string) error {
 
 			// Determine the key (use the most specific non-empty value)
 			var key string
-			if subsubtopic != "" {
-				key = subsubtopic
-			} else if subtopic != "" {
+			if subtopic != "" {
 				key = subtopic
 			} else if topic != "" {
 				key = topic
-			} else {
-				continue
 			}
 
 			key = strings.ReplaceAll(key, "\n", "")
 			key = strings.ReplaceAll(key, "\r", "")
 			key = strings.ReplaceAll(key, "\t", "")
+
+			if key == "" {
+				continue
+			}
 
 			dr.definitions[key] = definition
 		}
