@@ -27,17 +27,17 @@ reports according to the voluntary standard (VS) alike.
 
 This repo holds the lexicon service of Wilma. It looks up terms and definitions from several sources and answers requests received via RabbitMQ.
 
-If you just want to run Wilma, the [`bootstrap`](https://github.com/dinaopt/bootstrap) repo sets up the whole stack.
+If you just want to run Wilma, the [`bootstrap`](https://github.com/dinaopt-wilma/wilma-bootstrap) repo sets up the whole stack.
 
 ## The Wilma stack
 
 | Repo | Purpose |
 |------|---------|
-| [`bootstrap`](https://github.com/dinaopt-wilma/bootstrap) | Automated setup of the whole stack — start here |
-| [`wilma`](https://github.com/dinaopt-wilma/wilma) | Web interface |
+| [`bootstrap`](https://github.com/dinaopt-wilma/wilma-bootstrap) | Automated setup of the whole stack — start here |
+| [`wilma`](https://github.com/dinaopt-wilma/wilma-frontend) | Web interface |
 | [`wilma-backend`](https://github.com/dinaopt-wilma/wilma-backend) | API and data layer |
-| [`ai-service`](https://github.com/dinaopt-wilma/ai-service) | Optional AI assistance |
-| [`lexservice`](https://github.com/dinaopt-wilma/lexservice) | Lexicon and definition lookup (this repo) |
+| [`ai-service`](https://github.com/dinaopt-wilma/wilma-ai-service) | Optional AI assistance |
+| [`lexservice`](https://github.com/dinaopt-wilma/wilma-lexservice) | Lexicon and definition lookup (this repo) |
 
 ## Setup
 
