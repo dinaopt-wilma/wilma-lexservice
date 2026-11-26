@@ -46,7 +46,7 @@ func LoadConfig() (*Config, error) {
 
 	// RabbitMQ Configuration
 	config.RabbitMQ.URL = getEnv("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
-	config.RabbitMQ.Queue = getEnv("RABBITMQ_QUEUE", "lexserv.request")
+	config.RabbitMQ.Queue = getEnv("RABBITMQ_QUEUE", "lexservice.request")
 	config.RabbitMQ.ReconnectDelay = time.Duration(getEnvAsInt("RABBITMQ_RECONNECT_DELAY_MS", 5000)) * time.Millisecond
 
 	// Cache Configuration

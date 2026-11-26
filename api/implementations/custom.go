@@ -2,8 +2,8 @@ package implementations
 
 import (
 	"fmt"
-	"gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice/config"
-	"gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice/util"
+	"github.com/dinaopt-wilma/wilma-lexservice/config"
+	"github.com/dinaopt-wilma/wilma-lexservice/util"
 )
 
 type CustomDefinitionAPI struct {

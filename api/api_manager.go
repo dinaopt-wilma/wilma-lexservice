@@ -2,8 +2,8 @@ package api
 
 import (
 	"fmt"
-	"gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice/api/implementations"
-	"gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice/config"
+	"github.com/dinaopt-wilma/wilma-lexservice/api/implementations"
+	"github.com/dinaopt-wilma/wilma-lexservice/config"
 )
 
 // APIManager holds all lexicon service implementations

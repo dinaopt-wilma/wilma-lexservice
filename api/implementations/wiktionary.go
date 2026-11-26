@@ -3,8 +3,8 @@ package implementations
 import (
 	"fmt"
 	parser "github.com/Shieldine/go-wiktionary-parser"
-	"gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice/config"
-	"gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice/util"
+	"github.com/dinaopt-wilma/wilma-lexservice/config"
+	"github.com/dinaopt-wilma/wilma-lexservice/util"
 	"net/http"
 	"regexp"
 	"time"

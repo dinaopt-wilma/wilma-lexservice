@@ -10,9 +10,9 @@ import (
 	"github.com/patrickmn/go-cache"
 	amqp "github.com/rabbitmq/amqp091-go"
 
-	"gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice/api"
-	"gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice/config"
-	"gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice/types"
+	"github.com/dinaopt-wilma/wilma-lexservice/api"
+	"github.com/dinaopt-wilma/wilma-lexservice/config"
+	"github.com/dinaopt-wilma/wilma-lexservice/types"
 )
 
 const defaultReconnectDelay = 5 * time.Second

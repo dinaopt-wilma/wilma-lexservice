@@ -7,8 +7,8 @@ import (
 	"os/signal"
 	"syscall"
 
-	"gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice/config"
-	"gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice/service"
+	"github.com/dinaopt-wilma/wilma-lexservice/config"
+	"github.com/dinaopt-wilma/wilma-lexservice/service"
 )
 
 func displayBanner() {

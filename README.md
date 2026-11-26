@@ -15,7 +15,7 @@ __        ___ _
 
 This is the Wilma LexService, ready to explain!
 
-> **Maintenance status:** This repository is no longer actively maintained. Last updated in October 2026.
+> **Maintenance status:** This repository is no longer actively maintained. Last updated in November 2026.
 
 Funded by the European Union and the State of North Rhine-Westphalia
 (EFRE/JTF NRW 2021–2027). See [Funding notice](#funding-notice) for details.
@@ -27,21 +27,21 @@ reports according to the voluntary standard (VS) alike.
 
 This repo holds the lexicon service of Wilma. It looks up terms and definitions from several sources and answers requests received via RabbitMQ.
 
-If you just want to run Wilma, the [`bootstrap`](https://github.com/dinaopt-wilma/wilma-bootstrap) repo sets up the whole stack.
+If you just want to run Wilma, the [`wilma-bootstrap`](https://github.com/dinaopt-wilma/wilma-bootstrap) repo sets up the whole stack.
 
 ## The Wilma stack
 
 | Repo | Purpose |
 |------|---------|
-| [`bootstrap`](https://github.com/dinaopt-wilma/wilma-bootstrap) | Automated setup of the whole stack — start here |
-| [`wilma`](https://github.com/dinaopt-wilma/wilma-frontend) | Web interface |
+| [`wilma-bootstrap`](https://github.com/dinaopt-wilma/wilma-bootstrap) | Automated setup of the whole stack — start here |
+| [`wilma-frontend`](https://github.com/dinaopt-wilma/wilma-frontend) | Web interface |
 | [`wilma-backend`](https://github.com/dinaopt-wilma/wilma-backend) | API and data layer |
-| [`ai-service`](https://github.com/dinaopt-wilma/wilma-ai-service) | Optional AI assistance |
-| [`lexservice`](https://github.com/dinaopt-wilma/wilma-lexservice) | Lexicon and definition lookup (this repo) |
+| [`wilma-ai-service`](https://github.com/dinaopt-wilma/wilma-ai-service) | Optional AI assistance |
+| [`wilma-lexservice`](https://github.com/dinaopt-wilma/wilma-lexservice) | Lexicon and definition lookup (this repo) |
 
 ## Setup
 
-This project requires Go version 1.23.1.
+This project requires Go version 1.25.
 
 Run
 

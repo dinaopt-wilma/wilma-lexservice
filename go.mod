@@ -1,4 +1,4 @@
-module gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice
+module github.com/dinaopt-wilma/wilma-lexservice
 
 go 1.25.0
 

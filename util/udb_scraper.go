@@ -50,12 +50,12 @@ func NewUDBScraper() *UDBScraper {
 
 	err := scraper.LoadFromFile("./cache/scraping_data.json")
 	if err != nil {
-		fmt.Errorf("couldn't load scraped data: %s", err)
+		log.Printf("couldn't load scraped data: %s", err)
 	}
 
 	err = scraper.EnsureUpToDate()
 	if err != nil {
-		fmt.Errorf("couldn't update scraper data: %s", err)
+		log.Printf("couldn't update scraper data: %s", err)
 		return nil
 	}
 
@@ -183,7 +183,7 @@ func (u *UDBScraper) fetchWordsForArea(area string) error {
 
 		respX, errX := http.Get(urlWithPagination)
 		if errX != nil {
-			fmt.Errorf("error while fetching page: %s", errX)
+			log.Printf("error while fetching page: %s", errX)
 			return errX
 		}
 		defer respX.Body.Close()
